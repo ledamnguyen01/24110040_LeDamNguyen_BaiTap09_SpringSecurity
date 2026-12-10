@@ -6,34 +6,56 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="container">
-    <section class="panel hero-panel">
-        <div class="hero-content">
+<main class="container stack-lg">
+    <section class="card hero-card">
+        <div class="hero-identity">
             <img th:src="@{/images/student-avatar.png}" alt="Ảnh sinh viên" class="hero-avatar">
             <div>
-                <h1>Trang chủ — Spring Security 7 (Ví dụ 1)</h1>
-                <p class="muted">
-                    Đăng nhập bằng Email với Spring Boot 4.1.1, Spring Security 7, MapStruct 1.6.3 và Thymeleaf Fragment (không dùng Layout Dialect).
+                <h1 class="hero-title">Trang chủ — Spring Security 7 (Ví dụ 1)</h1>
+                <p class="hero-subtitle">
+                    Đăng nhập bằng Email với Spring Boot 4.1.1, Spring Security 7, MapStruct 1.6.3 và Thymeleaf Fragment.
                 </p>
             </div>
         </div>
 
-        <div class="info-box" sec:authorize="isAuthenticated()">
-            <h3>Thông tin tài khoản đang đăng nhập</h3>
-            <div class="info-grid" th:if="${currentUser != null}">
-                <div><span>Họ và tên</span><strong th:text="${currentUser.fullName}">User</strong></div>
-                <div><span>Email</span><strong th:text="${currentUser.email}">email@hcmute.edu.vn</strong></div>
-                <div><span>Vai trò</span><strong th:text="${currentUser.roleName}">USER</strong></div>
-                <div><span>Trạng thái</span><strong th:text="${currentUser.enabled ? 'Đang hoạt động' : 'Đã khóa'}">Đang hoạt động</strong></div>
-            </div>
-            <div class="mt" sec:authorize="hasRole('ADMIN')">
-                <a class="btn primary" th:href="@{/dashboard}">Mở Dashboard quản trị</a>
-            </div>
+        <div class="hero-actions" sec:authorize="hasRole('ADMIN')">
+            <a class="btn btn-primary" th:href="@{/dashboard}">Mở Dashboard quản trị</a>
         </div>
+        <div class="hero-actions" sec:authorize="isAnonymous()">
+            <a class="btn btn-primary" th:href="@{/login}">Đăng nhập ngay</a>
+        </div>
+    </section>
 
-        <div class="info-box" sec:authorize="isAnonymous()">
-            <p>Bạn chưa đăng nhập. Hãy đăng nhập bằng Email để xem thông tin người dùng trên thanh header.</p>
-            <a class="btn primary" th:href="@{/login}">Đăng nhập ngay</a>
+    <section class="card" sec:authorize="isAuthenticated()" th:if="${currentUser != null}">
+        <div class="form-header">
+            <h1>Thông tin tài khoản đang đăng nhập</h1>
+            <p>Dữ liệu được ánh xạ qua MapStruct `UserMapper` và hiển thị đồng bộ trên thanh header.</p>
+        </div>
+        <div class="kpi-grid">
+            <div>
+                <div class="kpi-label">Họ và tên</div>
+                <div class="item-title" style="margin-top:6px; font-size:16px;" th:text="${currentUser.fullName}">User</div>
+            </div>
+            <div>
+                <div class="kpi-label">Email</div>
+                <div class="item-title" style="margin-top:6px; font-size:16px;" th:text="${currentUser.email}">email@hcmute.edu.vn</div>
+            </div>
+            <div>
+                <div class="kpi-label">Vai trò</div>
+                <div style="margin-top:6px;">
+                    <span class="badge"
+                          th:classappend="${currentUser.roleName == 'ADMIN'} ? ' badge-admin' : ' badge-user'"
+                          th:text="${currentUser.roleName}">USER</span>
+                </div>
+            </div>
+            <div>
+                <div class="kpi-label">Trạng thái</div>
+                <div style="margin-top:6px;">
+                    <span class="badge"
+                          th:classappend="${currentUser.enabled} ? ' badge-active' : ' badge-inactive'"
+                          th:text="${currentUser.enabled ? 'Đang hoạt động' : 'Đã khóa'}">Đang hoạt động</span>
+                </div>
+            </div>
         </div>
     </section>
 </main>

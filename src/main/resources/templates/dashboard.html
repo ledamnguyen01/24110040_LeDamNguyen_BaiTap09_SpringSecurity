@@ -6,38 +6,50 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="container">
-    <div class="page-title">
-        <h1>Dashboard Quản trị (ROLE_ADMIN)</h1>
-        <a class="btn secondary" th:href="@{/}">Về trang chủ</a>
-    </div>
+<main class="container stack-lg">
+    <section class="page-head">
+        <div>
+            <h1>Dashboard Quản trị (ROLE_ADMIN)</h1>
+            <p>Tổng quan tài khoản và phân quyền hệ thống — Ví dụ 1</p>
+        </div>
+        <div class="page-head-right">
+            <a class="btn btn-secondary" th:href="@{/}">← Về trang chủ</a>
+        </div>
+    </section>
 
-    <div class="cards">
-        <div class="card">
-            <b>Tổng tài khoản</b>
-            <strong th:text="${totalUsers}">0</strong>
+    <section class="kpi-grid">
+        <div class="card kpi-card">
+            <div class="kpi-head">
+                <span class="kpi-label">Tổng tài khoản</span>
+            </div>
+            <div class="kpi-value mono" th:text="${totalUsers}">0</div>
         </div>
-        <div class="card">
-            <b>Quản trị viên (ADMIN)</b>
-            <strong th:text="${adminCount}">0</strong>
+        <div class="card kpi-card">
+            <div class="kpi-head">
+                <span class="kpi-label">Quản trị viên (ADMIN)</span>
+            </div>
+            <div class="kpi-value mono" th:text="${adminCount}">0</div>
         </div>
-        <div class="card">
-            <b>Người dùng (USER)</b>
-            <strong th:text="${userCount}">0</strong>
+        <div class="card kpi-card">
+            <div class="kpi-head">
+                <span class="kpi-label">Người dùng (USER)</span>
+            </div>
+            <div class="kpi-value mono" th:text="${userCount}">0</div>
         </div>
-        <div class="card">
-            <b>Đang kích hoạt</b>
-            <strong th:text="${activeCount}">0</strong>
+        <div class="card kpi-card">
+            <div class="kpi-head">
+                <span class="kpi-label">Đang kích hoạt</span>
+            </div>
+            <div class="kpi-value mono" th:text="${activeCount}">0</div>
         </div>
-    </div>
+    </section>
 
-    <section class="panel mt-lg">
-        <h2>Danh sách tài khoản hệ thống</h2>
-        <div class="table-wrap">
+    <section class="card table-card">
+        <div class="table-scroll">
             <table>
                 <thead>
                 <tr>
-                    <th>ID</th>
+                    <th style="width: 72px;">ID</th>
                     <th>Họ và tên</th>
                     <th>Email</th>
                     <th>Vai trò</th>
@@ -47,16 +59,20 @@
                 </thead>
                 <tbody>
                 <tr th:each="u : ${users}">
-                    <td th:text="${u.id}">1</td>
-                    <td th:text="${u.fullName}">Admin</td>
-                    <td th:text="${u.email}">admin@hcmute.edu.vn</td>
+                    <td class="mono muted" th:text="'#' + ${u.id}">#1</td>
+                    <td class="item-title" th:text="${u.fullName}">Admin</td>
+                    <td class="muted" th:text="${u.email}">admin@hcmute.edu.vn</td>
                     <td>
                         <span class="badge"
                               th:classappend="${u.roleName == 'ADMIN'} ? ' badge-admin' : ' badge-user'"
                               th:text="${u.roleName}">ADMIN</span>
                     </td>
-                    <td th:text="${u.enabled ? 'Hoạt động' : 'Chưa kích hoạt'}">Hoạt động</td>
-                    <td th:text="${u.createdAt != null ? #temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${u.enabled} ? ' badge-active' : ' badge-inactive'"
+                              th:text="${u.enabled ? 'Hoạt động' : 'Chưa kích hoạt'}">Hoạt động</span>
+                    </td>
+                    <td class="mono muted" th:text="${u.createdAt != null ? #temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
                 </tr>
                 </tbody>
             </table>

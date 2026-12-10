@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' - IOTSTAR SHOP'">IOTSTAR SHOP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <footer th:fragment="footer" class="footer">
-    <span>Lê Đàm Nguyên · MSSV 24110040 · Spring Boot 4 + Spring Security 7</span>
+    <div class="footer-inner">
+        <span>© 2026 IOTSTAR SHOP — Lê Đàm Nguyên (24110040). Spring Boot 4.1.1 &amp; Spring Security 7.</span>
+        <span class="mono">Ví dụ 1 · Email Login</span>
+    </div>
 </footer>
 </body>
 </html>
