@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng ký - UTEShop</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Đăng ký tài khoản</h1>
+        <p class="muted">Mã OTP 6 số sẽ được gửi qua Email để kích hoạt tài khoản</p>
+
+        <form th:action="@{/register}" th:object="${registerDTO}" method="post" class="mt">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert error">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+            </div>
+
+            <label for="username">Username</label>
+            <input id="username" type="text" th:field="*{username}" placeholder="vd: nguyen2411" required>
+            <small class="error-text" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}" placeholder="email@example.com" required>
+            <small class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+
+            <label for="fullName">Họ và tên</label>
+            <input id="fullName" type="text" th:field="*{fullName}" placeholder="Nguyễn Văn A" required>
+            <small class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+
+            <label for="password">Mật khẩu</label>
+            <input id="password" type="password" th:field="*{password}" placeholder="Tối thiểu 6 ký tự" required>
+            <small class="error-text" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+
+            <label for="confirmPassword">Xác nhận mật khẩu</label>
+            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" placeholder="Nhập lại mật khẩu" required>
+            <small class="error-text" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></small>
+
+            <button class="button full mt" type="submit">Đăng ký &amp; Nhận OTP</button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/login}">Đã có tài khoản? Đăng nhập</a>
+            <a th:href="@{/}">Trang chủ</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

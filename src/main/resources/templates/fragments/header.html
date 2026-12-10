@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="header" class="header">
+    <a th:href="@{/}" class="brand">UTEShop</a>
+
+    <nav>
+        <a th:href="@{/}">Trang chủ</a>
+        <a th:href="@{/products}" sec:authorize="isAuthenticated()">Sản phẩm</a>
+        <a th:href="@{/users}" sec:authorize="hasRole('ADMIN')">Người dùng</a>
+    </nav>
+
+    <div class="account" sec:authorize="isAuthenticated()">
+        <img th:src="${#authentication.principal.images != null and !#strings.isEmpty(#authentication.principal.images) ? #authentication.principal.images : '/images/student-avatar.png'}"
+             alt="Avatar"
+             class="nav-avatar">
+        <div class="user-meta">
+            <div class="user-line">
+                <strong th:text="${#authentication.principal.fullName}">Lê Đàm Nguyên</strong>
+                <span class="user-handle" th:text="'(' + ${#authentication.principal.username} + ')'">(admin)</span>
+                <span class="role-badge" th:text="${#authentication.principal.role}">ROLE_ADMIN</span>
+            </div>
+            <span class="user-email" th:text="${#authentication.principal.email}">admin@hcmute.edu.vn</span>
+        </div>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="logout-btn">Đăng xuất</button>
+        </form>
+    </div>
+
+    <div class="account" sec:authorize="isAnonymous()">
+        <a class="button small" th:href="@{/login}">Đăng nhập</a>
+        <a class="button secondary small" th:href="@{/register}">Đăng ký</a>
+    </div>
+</header>
+</body>
+</html>

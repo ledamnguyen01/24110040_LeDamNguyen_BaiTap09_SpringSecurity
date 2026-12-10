@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <title>Trang chủ</title>
+</head>
+<body>
+<main layout:fragment="content">
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <section class="hero-card">
+        <div sec:authorize="isAuthenticated()" class="hero-user">
+            <img th:src="${#authentication.principal.images != null and !#strings.isEmpty(#authentication.principal.images) ? #authentication.principal.images : '/images/student-avatar.png'}"
+                 alt="Avatar người dùng"
+                 class="hero-avatar">
+            <div>
+                <h1>Xin chào, <span th:text="${#authentication.principal.fullName}">Người dùng</span></h1>
+                <p class="muted">
+                    Đăng nhập với tài khoản <strong th:text="${#authentication.principal.username}">admin</strong>
+                    · <span th:text="${#authentication.principal.email}">admin@hcmute.edu.vn</span>
+                    · Quyền <strong th:text="${#authentication.principal.role}">ROLE_ADMIN</strong>
+                </p>
+            </div>
+        </div>
+
+        <div sec:authorize="isAnonymous()">
+            <h1>Trang chủ UTEShop</h1>
+            <p class="muted">
+                Hệ thống quản lý tài khoản và sản phẩm với Spring Boot 4.1.1, Spring Security 7, MapStruct, xác thực OTP qua Email và upload ảnh Cloudinary.
+            </p>
+            <div class="quick-links">
+                <a class="button" th:href="@{/login}">Đăng nhập</a>
+                <a class="button secondary" th:href="@{/register}">Đăng ký tài khoản mới</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="cards mt-lg">
+        <div class="card">
+            <h3>Tổng số Users</h3>
+            <strong th:text="${userCount}">0</strong>
+        </div>
+        <div class="card">
+            <h3>Tổng số Products</h3>
+            <strong th:text="${productCount}">0</strong>
+        </div>
+        <div class="card" sec:authorize="isAuthenticated()">
+            <h3>Products của bạn</h3>
+            <strong th:text="${myProductCount != null ? myProductCount : 0}">0</strong>
+        </div>
+    </div>
+
+    <div class="quick-links mt-lg" sec:authorize="isAuthenticated()">
+        <a class="button" th:href="@{/products}">Quản lý Sản phẩm</a>
+        <a class="button secondary" th:href="@{/products/create}">+ Thêm sản phẩm mới</a>
+        <a class="button" sec:authorize="hasRole('ADMIN')" th:href="@{/users}">Quản lý Người dùng</a>
+    </div>
+</main>
+</body>
+</html>

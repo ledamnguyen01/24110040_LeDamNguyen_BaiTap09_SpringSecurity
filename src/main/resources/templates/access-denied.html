@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <title>Không có quyền truy cập</title>
+</head>
+<body>
+<main layout:fragment="content">
+    <div class="form-card center-card">
+        <h1>403 — Không có quyền truy cập</h1>
+        <p class="muted" th:text="${message != null ? message : 'Tài khoản của bạn không có quyền truy cập vào chức năng này.'}"></p>
+        <a class="button mt" th:href="@{/}">Về trang chủ</a>
+    </div>
+</main>
+</body>
+</html>

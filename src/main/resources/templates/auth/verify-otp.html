@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Xác nhận OTP - UTEShop</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Xác nhận OTP</h1>
+
+        <div th:if="${success}" class="alert success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+        <div th:if="${localOtp}" class="alert info">
+            Chế độ chạy local (chưa cấu hình SMTP): mã OTP của bạn là <strong th:text="${localOtp}">000000</strong>
+        </div>
+
+        <form th:action="@{/verify-otp}" th:object="${verifyOtpDTO}" method="post" class="mt">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert error">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+            </div>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}" required>
+            <small class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+
+            <label for="otp">Mã OTP (6 chữ số)</label>
+            <input id="otp" type="text" th:field="*{otp}" maxlength="6" inputmode="numeric" placeholder="Nhập 6 chữ số" required>
+            <small class="error-text" th:if="${#fields.hasErrors('otp')}" th:errors="*{otp}"></small>
+
+            <button class="button full mt" type="submit">Xác nhận kích hoạt</button>
+        </form>
+
+        <form th:action="@{/resend-register-otp}" method="post" class="mt">
+            <input type="hidden" name="email" th:value="${verifyOtpDTO.email}">
+            <button class="button secondary full" type="submit">Gửi lại mã OTP</button>
+        </form>
+
+        <p class="mt" style="text-align:center;">
+            <a th:href="@{/login}">← Quay lại đăng nhập</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

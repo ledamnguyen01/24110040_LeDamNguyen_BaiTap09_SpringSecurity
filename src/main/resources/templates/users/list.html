@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <title>Quản lý người dùng</title>
+</head>
+<body>
+<main layout:fragment="content">
+    <div class="page-header">
+        <h1>Quản lý Người dùng</h1>
+        <div class="stat-pills">
+            <span class="stat-pill" th:text="'Tổng Users: ' + ${totalUsers}">Tổng Users: 0</span>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <div class="toolbar">
+        <form th:action="@{/users}" method="get">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm theo username, email, họ tên...">
+            <input type="hidden" name="size" th:value="${size}">
+            <button class="button" type="submit">Tìm kiếm</button>
+            <a class="button secondary" th:if="${keyword != null and !#strings.isEmpty(keyword)}" th:href="@{/users}">Xóa lọc</a>
+        </form>
+        <a class="button" th:href="@{/users/create}">+ Thêm User</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Họ tên</th>
+                <th>Role</th>
+                <th>Trạng thái</th>
+                <th>Số Product</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users.content}">
+                <td th:text="${u.id}">1</td>
+                <td th:text="${u.username}">admin</td>
+                <td th:text="${u.email}">admin@hcmute.edu.vn</td>
+                <td th:text="${u.fullName}">Lê Đàm Nguyên</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${u.roleName == 'ROLE_ADMIN'} ? ' badge-admin' : ' badge-user'"
+                          th:text="${u.roleName}">ROLE_ADMIN</span>
+                </td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${u.enabled} ? ' badge-active' : ' badge-inactive'"
+                          th:text="${u.enabled ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
+                </td>
+                <td th:text="${u.productCount}">0</td>
+                <td class="actions">
+                    <a th:href="@{/users/edit/{id}(id=${u.id})}">Sửa</a>
+                    <form th:action="@{/users/delete/{id}(id=${u.id})}" method="post"
+                          onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này?')">
+                        <button type="submit" class="danger-link">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${users.empty}">
+                <td colspan="8" style="text-align:center;">Không tìm thấy người dùng phù hợp.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" th:if="${users.totalPages > 0}">
+        <a th:if="${users.hasPrevious()}"
+           th:href="@{/users(page=${users.number - 1},size=${size},keyword=${keyword})}">«</a>
+        <a th:each="i : ${#numbers.sequence(0, users.totalPages - 1)}"
+           th:classappend="${i == users.number ? 'active' : ''}"
+           th:href="@{/users(page=${i},size=${size},keyword=${keyword})}"
+           th:text="${i + 1}">1</a>
+        <a th:if="${users.hasNext()}"
+           th:href="@{/users(page=${users.number + 1},size=${size},keyword=${keyword})}">»</a>
+    </div>
+</main>
+</body>
+</html>

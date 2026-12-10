@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <title th:text="${mode == 'create' ? 'Thêm sản phẩm' : 'Cập nhật sản phẩm'}">Sản phẩm</title>
+</head>
+<body>
+<main layout:fragment="content">
+    <div class="form-card">
+        <h1 th:text="${mode == 'create' ? 'Thêm Sản phẩm mới' : 'Cập nhật Sản phẩm'}">Product</h1>
+
+        <form th:object="${productDTO}"
+              th:action="${mode == 'create'} ? @{/products/create} : @{/products/edit/{id}(id=${productDTO.id})}"
+              method="post"
+              enctype="multipart/form-data"
+              accept-charset="UTF-8">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert error">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+            </div>
+
+            <label for="name">Tên sản phẩm</label>
+            <input id="name" type="text" th:field="*{name}" required>
+            <small class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+
+            <label for="description">Mô tả</label>
+            <textarea id="description" th:field="*{description}" rows="4"></textarea>
+            <small class="error-text" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+
+            <label for="price">Giá (VNĐ)</label>
+            <input id="price" type="number" step="1000" min="0" th:field="*{price}" required>
+            <small class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
+
+            <label for="image">Hình ảnh sản phẩm (JPG, PNG, GIF, WEBP)</label>
+            <input id="image" type="file" name="image" accept="image/*">
+
+            <div th:if="${productDTO.displayImageUrl != null}">
+                <p class="muted" style="font-size:13px; margin-bottom:4px;">Ảnh hiện tại:</p>
+                <img th:src="${productDTO.displayImageUrl}" alt="Ảnh sản phẩm hiện tại" class="preview">
+            </div>
+
+            <div class="quick-links mt">
+                <button type="submit" class="button">Lưu sản phẩm</button>
+                <a class="button secondary" th:href="@{/products}">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
