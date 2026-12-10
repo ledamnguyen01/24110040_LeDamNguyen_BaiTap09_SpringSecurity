@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/layout :: head('Không có quyền truy cập')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container narrow">
+    <section class="panel center-panel">
+        <h1>403 — Không có quyền truy cập</h1>
+        <p class="muted">Tài khoản của bạn không có quyền <strong>ROLE_ADMIN</strong> để truy cập trang này.</p>
+        <a class="btn primary mt" th:href="@{/}">Quay về trang chủ</a>
+    </section>
+</main>
+
+<footer th:replace="~{layouts/layout :: footer}"></footer>
+</body>
+</html>

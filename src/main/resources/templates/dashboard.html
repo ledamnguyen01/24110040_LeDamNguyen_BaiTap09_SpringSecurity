@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layouts/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <div class="page-title">
+        <h1>Dashboard Quản trị (ROLE_ADMIN)</h1>
+        <a class="btn secondary" th:href="@{/}">Về trang chủ</a>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <b>Tổng tài khoản</b>
+            <strong th:text="${totalUsers}">0</strong>
+        </div>
+        <div class="card">
+            <b>Quản trị viên (ADMIN)</b>
+            <strong th:text="${adminCount}">0</strong>
+        </div>
+        <div class="card">
+            <b>Người dùng (USER)</b>
+            <strong th:text="${userCount}">0</strong>
+        </div>
+        <div class="card">
+            <b>Đang kích hoạt</b>
+            <strong th:text="${activeCount}">0</strong>
+        </div>
+    </div>
+
+    <section class="panel mt-lg">
+        <h2>Danh sách tài khoản hệ thống</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.id}">1</td>
+                    <td th:text="${u.fullName}">Admin</td>
+                    <td th:text="${u.email}">admin@hcmute.edu.vn</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${u.roleName == 'ADMIN'} ? ' badge-admin' : ' badge-user'"
+                              th:text="${u.roleName}">ADMIN</span>
+                    </td>
+                    <td th:text="${u.enabled ? 'Hoạt động' : 'Chưa kích hoạt'}">Hoạt động</td>
+                    <td th:text="${u.createdAt != null ? #temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{layouts/layout :: footer}"></footer>
+</body>
+</html>

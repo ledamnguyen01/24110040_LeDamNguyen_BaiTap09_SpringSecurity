@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layouts/layout :: head('Trang chủ')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <section class="panel hero-panel">
+        <div class="hero-content">
+            <img th:src="@{/images/student-avatar.png}" alt="Ảnh sinh viên" class="hero-avatar">
+            <div>
+                <h1>Trang chủ — Spring Security 7 (Ví dụ 1)</h1>
+                <p class="muted">
+                    Đăng nhập bằng Email với Spring Boot 4.1.1, Spring Security 7, MapStruct 1.6.3 và Thymeleaf Fragment (không dùng Layout Dialect).
+                </p>
+            </div>
+        </div>
+
+        <div class="info-box" sec:authorize="isAuthenticated()">
+            <h3>Thông tin tài khoản đang đăng nhập</h3>
+            <div class="info-grid" th:if="${currentUser != null}">
+                <div><span>Họ và tên</span><strong th:text="${currentUser.fullName}">User</strong></div>
+                <div><span>Email</span><strong th:text="${currentUser.email}">email@hcmute.edu.vn</strong></div>
+                <div><span>Vai trò</span><strong th:text="${currentUser.roleName}">USER</strong></div>
+                <div><span>Trạng thái</span><strong th:text="${currentUser.enabled ? 'Đang hoạt động' : 'Đã khóa'}">Đang hoạt động</strong></div>
+            </div>
+            <div class="mt" sec:authorize="hasRole('ADMIN')">
+                <a class="btn primary" th:href="@{/dashboard}">Mở Dashboard quản trị</a>
+            </div>
+        </div>
+
+        <div class="info-box" sec:authorize="isAnonymous()">
+            <p>Bạn chưa đăng nhập. Hãy đăng nhập bằng Email để xem thông tin người dùng trên thanh header.</p>
+            <a class="btn primary" th:href="@{/login}">Đăng nhập ngay</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{layouts/layout :: footer}"></footer>
+</body>
+</html>
