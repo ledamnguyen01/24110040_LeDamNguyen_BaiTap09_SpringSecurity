@@ -112,4 +112,23 @@ public class AuthServiceImpl implements AuthService {
         user.setPassword(passwordEncoder.encode(password));
         userRepository.save(user);
     }
+
+    @Override
+    @Transactional
+    public boolean verifyAndResetPassword(String email, String otp, String newPassword) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String normalized = email.trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalized).orElse(null);
+        if (user == null) {
+            return false;
+        }
+        if (!otpService.verifyResetPasswordOtp(normalized, otp)) {
+            return false;
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        return true;
+    }
 }

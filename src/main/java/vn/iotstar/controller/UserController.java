@@ -72,6 +72,7 @@ public class UserController {
     public String edit(@PathVariable Long id,
                        @Valid @ModelAttribute UserDTO dto,
                        BindingResult result,
+                       Authentication authentication,
                        Model model,
                        RedirectAttributes redirect) {
         if (result.hasErrors()) {
@@ -79,8 +80,10 @@ public class UserController {
             model.addAttribute("mode", "edit");
             return "users/form";
         }
+        Long currentUserId = (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails u)
+                ? u.getId() : null;
         try {
-            userService.update(id, dto);
+            userService.update(id, dto, currentUserId);
             redirect.addFlashAttribute("success", "Cập nhật user thành công.");
             return "redirect:/users";
         } catch (IllegalArgumentException e) {

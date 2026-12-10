@@ -14,4 +14,6 @@ public interface AuthService {
     boolean verifyResetOtp(String email, String otp);
 
     void resetPassword(String email, String password);
+
+    boolean verifyAndResetPassword(String email, String otp, String newPassword);
 }

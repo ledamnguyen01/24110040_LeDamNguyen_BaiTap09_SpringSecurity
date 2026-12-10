@@ -10,7 +10,7 @@ public interface UserService {
 
     UserDTO create(UserDTO dto);
 
-    UserDTO update(Long id, UserDTO dto);
+    UserDTO update(Long id, UserDTO dto, Long currentUserId);
 
     void delete(Long id, Long currentUserId);
 

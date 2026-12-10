@@ -8,6 +8,7 @@ import vn.iotstar.entity.User;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 @Getter
 public class CustomUserDetails implements UserDetails {
@@ -57,5 +58,18 @@ public class CustomUserDetails implements UserDetails {
     @Override
     public boolean isEnabled() {
         return enabled;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CustomUserDetails other)) return false;
+        return Objects.equals(this.id, other.id)
+                && Objects.equals(this.username, other.username);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.id, this.username);
     }
 }

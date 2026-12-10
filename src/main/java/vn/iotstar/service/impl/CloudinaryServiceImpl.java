@@ -62,7 +62,7 @@ public class CloudinaryServiceImpl implements CloudinaryService {
             throw new IllegalStateException("Không đọc được dữ liệu ảnh", e);
         }
 
-        if (!isValidImageBytes(bytes)) {
+        if (!isValidImageBytes(bytes, ext)) {
             throw new IllegalArgumentException("Nội dung tập tin không phải hình ảnh hợp lệ");
         }
 
@@ -158,9 +158,13 @@ public class CloudinaryServiceImpl implements CloudinaryService {
     }
 
     private String extractAllowedExtension(String originalName, String contentType) {
-        if (originalName != null && originalName.contains(".")) {
-            String ext = originalName.substring(originalName.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-            if (ALLOWED_EXT.contains(ext)) {
+        if (originalName != null && !originalName.isBlank()) {
+            int dot = originalName.lastIndexOf('.');
+            if (dot >= 0 && dot < originalName.length() - 1) {
+                String ext = originalName.substring(dot + 1).toLowerCase(Locale.ROOT);
+                if (!ALLOWED_EXT.contains(ext)) {
+                    throw new IllegalArgumentException("Đuôi tập tin không được hỗ trợ (chỉ nhận JPG, PNG, GIF, WEBP)");
+                }
                 return ext;
             }
         }
@@ -172,11 +176,11 @@ public class CloudinaryServiceImpl implements CloudinaryService {
         throw new IllegalArgumentException("Định dạng ảnh không được hỗ trợ (chỉ nhận JPG, PNG, GIF, WEBP)");
     }
 
-    private boolean isValidImageBytes(byte[] bytes) {
-        if (bytes.length >= 12
-                && bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
-                && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
-            return true;
+    private boolean isValidImageBytes(byte[] bytes, String ext) {
+        if ("webp".equals(ext)) {
+            return bytes.length >= 12
+                    && bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                    && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
         }
         try {
             return ImageIO.read(new ByteArrayInputStream(bytes)) != null;

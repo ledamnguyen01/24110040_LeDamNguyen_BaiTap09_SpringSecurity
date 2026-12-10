@@ -22,12 +22,20 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
-    @Query("""
-            select u from User u
-            where lower(u.username) like lower(concat('%', :keyword, '%'))
-               or lower(u.email) like lower(concat('%', :keyword, '%'))
-               or lower(u.fullName) like lower(concat('%', :keyword, '%'))
-            """)
+    @Query(
+            value = """
+                    select u from User u join fetch u.role
+                    where lower(u.username) like lower(concat('%', :keyword, '%'))
+                       or lower(u.email) like lower(concat('%', :keyword, '%'))
+                       or lower(u.fullName) like lower(concat('%', :keyword, '%'))
+                    """,
+            countQuery = """
+                    select count(u) from User u
+                    where lower(u.username) like lower(concat('%', :keyword, '%'))
+                       or lower(u.email) like lower(concat('%', :keyword, '%'))
+                       or lower(u.fullName) like lower(concat('%', :keyword, '%'))
+                    """
+    )
     Page<User> search(@Param("keyword") String keyword, Pageable pageable);
 
     @Query("select count(p) from Product p where p.user.id = :userId")

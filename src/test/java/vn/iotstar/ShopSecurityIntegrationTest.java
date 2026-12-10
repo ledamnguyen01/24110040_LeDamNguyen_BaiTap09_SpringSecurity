@@ -270,4 +270,73 @@ class ShopSecurityIntegrationTest {
                 .andExpect(redirectedUrl("/products"));
         assertThat(Files.exists(savedPath)).isFalse();
     }
+
+    @Test
+    void customUserDetailsEqualityAndSecurityGuardsWork() throws Exception {
+        // SessionRegistry principal equality for maximumSessions(1)
+        CustomUserDetails p1 = new CustomUserDetails(admin);
+        CustomUserDetails p2 = new CustomUserDetails(admin);
+        CustomUserDetails p3 = new CustomUserDetails(user01);
+        assertThat(p1).isEqualTo(p2).hasSameHashCodeAs(p2);
+        assertThat(p1).isNotEqualTo(p3);
+
+        // Admin cannot disable or demote self
+        mockMvc.perform(post("/users/edit/" + admin.getId())
+                        .with(csrf())
+                        .with(user(new CustomUserDetails(admin)))
+                        .param("username", "admin")
+                        .param("email", "admin@hcmute.edu.vn")
+                        .param("fullName", "Lê Đàm Nguyên")
+                        .param("roleName", "ROLE_USER")
+                        .param("enabled", "true"))
+                .andExpect(status().isOk())
+                .andExpect(model().hasErrors());
+
+        mockMvc.perform(post("/users/edit/" + admin.getId())
+                        .with(csrf())
+                        .with(user(new CustomUserDetails(admin)))
+                        .param("username", "admin")
+                        .param("email", "admin@hcmute.edu.vn")
+                        .param("fullName", "Lê Đàm Nguyên")
+                        .param("roleName", "ROLE_ADMIN")
+                        .param("enabled", "false"))
+                .andExpect(status().isOk())
+                .andExpect(model().hasErrors());
+
+        // Unsafe avatar URL scheme is rejected
+        mockMvc.perform(post("/users/edit/" + user01.getId())
+                        .with(csrf())
+                        .with(user(new CustomUserDetails(admin)))
+                        .param("username", "user01")
+                        .param("email", "user01@hcmute.edu.vn")
+                        .param("fullName", "Nguyễn Minh Khoa")
+                        .param("images", "javascript:alert(1)")
+                        .param("roleName", "ROLE_USER")
+                        .param("enabled", "true"))
+                .andExpect(status().isOk())
+                .andExpect(model().hasErrors());
+
+        // Mismatched extension (.html) with WEBP magic bytes is rejected
+        byte[] webpMagic = new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P'};
+        MockMultipartFile spoofedExt = new MockMultipartFile(
+                "image", "shell.html", "image/png", webpMagic);
+        mockMvc.perform(multipart("/products/create")
+                        .file(spoofedExt)
+                        .with(csrf())
+                        .with(user(new CustomUserDetails(admin)))
+                        .param("name", "Spoofed File")
+                        .param("price", "100000"))
+                .andExpect(status().isOk())
+                .andExpect(model().hasErrors());
+
+        // Validation error on edit preserves existing product preview image
+        mockMvc.perform(multipart("/products/edit/" + adminProduct.getId())
+                        .with(csrf())
+                        .with(user(new CustomUserDetails(admin)))
+                        .param("name", "")
+                        .param("price", "42990000"))
+                .andExpect(status().isOk())
+                .andExpect(model().hasErrors())
+                .andExpect(content().string(containsString("/images/products/prod_laptop.jpg")));
+    }
 }

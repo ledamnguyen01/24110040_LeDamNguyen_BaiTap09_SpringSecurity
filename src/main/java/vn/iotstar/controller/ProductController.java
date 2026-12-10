@@ -90,6 +90,7 @@ public class ProductController {
                        RedirectAttributes redirect) {
         if (result.hasErrors()) {
             dto.setId(id);
+            dto.setImageUrl(productService.findById(id).getImageUrl());
             model.addAttribute("mode", "edit");
             return "products/form";
         }
@@ -100,6 +101,7 @@ public class ProductController {
             return "redirect:/products";
         } catch (IllegalArgumentException | IllegalStateException e) {
             dto.setId(id);
+            dto.setImageUrl(productService.findById(id).getImageUrl());
             result.reject("product.error", e.getMessage());
             model.addAttribute("mode", "edit");
             return "products/form";

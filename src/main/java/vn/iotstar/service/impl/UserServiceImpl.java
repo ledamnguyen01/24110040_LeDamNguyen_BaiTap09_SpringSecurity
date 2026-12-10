@@ -83,7 +83,7 @@ public class UserServiceImpl implements UserService {
         user.setUsername(username);
         user.setEmail(email);
         user.setFullName(dto.getFullName().trim());
-        user.setImages(dto.getImages() == null || dto.getImages().isBlank() ? DEFAULT_AVATAR : dto.getImages().trim());
+        user.setImages(normalizeAvatarUrl(dto.getImages()));
 
         String roleName = (dto.getRoleName() == null || dto.getRoleName().isBlank())
                 ? "ROLE_USER" : dto.getRoleName().trim();
@@ -98,9 +98,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserDTO update(Long id, UserDTO dto) {
+    public UserDTO update(Long id, UserDTO dto, Long currentUserId) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User không tồn tại"));
+
+        boolean editingSelf = currentUserId != null && currentUserId.equals(id);
+        if (editingSelf) {
+            if (!dto.isEnabled()) {
+                throw new IllegalArgumentException("Không thể tự vô hiệu hóa tài khoản đang đăng nhập");
+            }
+            if (dto.getRoleName() != null && !dto.getRoleName().isBlank()
+                    && !"ROLE_ADMIN".equalsIgnoreCase(dto.getRoleName().trim())) {
+                throw new IllegalArgumentException("Không thể tự hạ quyền tài khoản quản trị đang đăng nhập");
+            }
+        }
 
         String username = dto.getUsername().trim();
         String email = dto.getEmail().trim().toLowerCase();
@@ -118,7 +129,7 @@ public class UserServiceImpl implements UserService {
         user.setEmail(email);
         user.setFullName(dto.getFullName().trim());
         if (dto.getImages() != null && !dto.getImages().isBlank()) {
-            user.setImages(dto.getImages().trim());
+            user.setImages(normalizeAvatarUrl(dto.getImages()));
         }
         user.setEnabled(dto.isEnabled());
 
@@ -128,6 +139,25 @@ public class UserServiceImpl implements UserService {
             user.setRole(role);
         }
         return mapper.toDTO(userRepository.save(user));
+    }
+
+    private String normalizeAvatarUrl(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_AVATAR;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.contains("..")) {
+            throw new IllegalArgumentException("Đường dẫn ảnh đại diện không hợp lệ");
+        }
+        String lower = trimmed.toLowerCase();
+        boolean valid = lower.startsWith("/images/")
+                || lower.startsWith("/uploads/")
+                || lower.startsWith("http://")
+                || lower.startsWith("https://");
+        if (!valid) {
+            throw new IllegalArgumentException("Ảnh đại diện chỉ chấp nhận đường dẫn /images/, /uploads/ hoặc http(s)://");
+        }
+        return trimmed;
     }
 
     @Override

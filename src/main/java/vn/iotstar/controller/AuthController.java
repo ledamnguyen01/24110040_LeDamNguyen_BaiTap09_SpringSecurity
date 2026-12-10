@@ -157,11 +157,10 @@ public class AuthController {
         if (result.hasErrors()) {
             return "auth/reset-password";
         }
-        if (!authService.verifyResetOtp(dto.getEmail(), otp)) {
+        if (!authService.verifyAndResetPassword(dto.getEmail(), otp, dto.getPassword())) {
             result.reject("otp.error", "Mã OTP không hợp lệ hoặc đã hết hạn.");
             return "auth/reset-password";
         }
-        authService.resetPassword(dto.getEmail(), dto.getPassword());
         redirect.addFlashAttribute("success", "Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
         return "redirect:/login";
     }

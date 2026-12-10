@@ -29,7 +29,7 @@
             <small class="error-text" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
 
             <label for="price">Giá (VNĐ)</label>
-            <input id="price" type="number" step="1000" min="0" th:field="*{price}" required>
+            <input id="price" type="number" step="0.01" min="0" th:field="*{price}" required>
             <small class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
 
             <label for="image">Hình ảnh sản phẩm (JPG, PNG, GIF, WEBP)</label>
