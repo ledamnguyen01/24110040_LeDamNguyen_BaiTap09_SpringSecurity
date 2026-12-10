@@ -8,41 +8,52 @@
 </head>
 <body>
 <main layout:fragment="content">
-    <div class="form-card">
-        <h1 th:text="${mode == 'create' ? 'Thêm Sản phẩm mới' : 'Cập nhật Sản phẩm'}">Product</h1>
+    <div class="card form-card">
+        <div class="form-header">
+            <h1 th:text="${mode == 'create' ? 'Thêm Sản phẩm mới' : 'Cập nhật Sản phẩm'}">Product</h1>
+            <p>Điền thông tin chi tiết sản phẩm và tải ảnh đại diện (hỗ trợ JPG, PNG, GIF, WEBP).</p>
+        </div>
 
         <form th:object="${productDTO}"
               th:action="${mode == 'create'} ? @{/products/create} : @{/products/edit/{id}(id=${productDTO.id})}"
               method="post"
               enctype="multipart/form-data"
               accept-charset="UTF-8">
-            <div th:if="${#fields.hasGlobalErrors()}" class="alert error">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error field">
                 <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
             </div>
 
-            <label for="name">Tên sản phẩm</label>
-            <input id="name" type="text" th:field="*{name}" required>
-            <small class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
-
-            <label for="description">Mô tả</label>
-            <textarea id="description" th:field="*{description}" rows="4"></textarea>
-            <small class="error-text" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
-
-            <label for="price">Giá (VNĐ)</label>
-            <input id="price" type="number" step="0.01" min="0" th:field="*{price}" required>
-            <small class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
-
-            <label for="image">Hình ảnh sản phẩm (JPG, PNG, GIF, WEBP)</label>
-            <input id="image" type="file" name="image" accept="image/*">
-
-            <div th:if="${productDTO.displayImageUrl != null}">
-                <p class="muted" style="font-size:13px; margin-bottom:4px;">Ảnh hiện tại:</p>
-                <img th:src="${productDTO.displayImageUrl}" alt="Ảnh sản phẩm hiện tại" class="preview">
+            <div class="field">
+                <label for="name">Tên sản phẩm</label>
+                <input id="name" type="text" th:field="*{name}" placeholder="Ví dụ: MacBook Pro 14 M4" required>
+                <small class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
             </div>
 
-            <div class="quick-links mt">
-                <button type="submit" class="button">Lưu sản phẩm</button>
-                <a class="button secondary" th:href="@{/products}">Hủy</a>
+            <div class="field">
+                <label for="description">Mô tả</label>
+                <textarea id="description" th:field="*{description}" rows="4" placeholder="Mô tả thông số, bảo hành hoặc tính năng nổi bật..."></textarea>
+                <small class="error-text" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+            </div>
+
+            <div class="field">
+                <label for="price">Giá bán (VNĐ)</label>
+                <input id="price" type="number" step="0.01" min="0" th:field="*{price}" placeholder="0" required>
+                <small class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
+            </div>
+
+            <div class="field">
+                <label for="image">Hình ảnh sản phẩm</label>
+                <input id="image" type="file" name="image" accept="image/*">
+            </div>
+
+            <div class="preview-box" th:if="${productDTO.displayImageUrl != null}">
+                <label>Ảnh hiện tại</label>
+                <img th:src="${productDTO.displayImageUrl}" alt="Ảnh sản phẩm hiện tại" class="preview-img">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+                <a class="btn btn-secondary" th:href="@{/products}">Hủy</a>
             </div>
         </form>
     </div>

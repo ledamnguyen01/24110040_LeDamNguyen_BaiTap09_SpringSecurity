@@ -8,10 +8,12 @@
 </head>
 <body>
 <main layout:fragment="content">
-    <div class="form-card center-card">
-        <h1>Có lỗi xảy ra</h1>
-        <p class="muted" th:text="${message != null ? message : 'Không thể xử lý yêu cầu lúc này.'}"></p>
-        <a class="button mt" th:href="@{/}">Về trang chủ</a>
+    <div class="card center-card">
+        <span class="status-code mono">ERROR</span>
+        <h1 class="hero-title">Có lỗi xảy ra</h1>
+        <p class="hero-subtitle" style="margin: 10px 0 22px;"
+           th:text="${message != null ? message : 'Không thể xử lý yêu cầu lúc này.'}"></p>
+        <a class="btn btn-primary" th:href="@{/}">← Về trang chủ</a>
     </div>
 </main>
 </body>

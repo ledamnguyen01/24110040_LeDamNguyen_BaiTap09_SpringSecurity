@@ -4,44 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Xác nhận OTP - UTEShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<div class="auth-page">
-    <div class="auth-card">
-        <h1>Xác nhận OTP</h1>
+<main class="auth-split">
+    <section th:replace="~{fragments/auth-brand :: panel}"></section>
 
-        <div th:if="${success}" class="alert success" th:text="${success}"></div>
-        <div th:if="${error}" class="alert error" th:text="${error}"></div>
-        <div th:if="${localOtp}" class="alert info">
-            Chế độ chạy local (chưa cấu hình SMTP): mã OTP của bạn là <strong th:text="${localOtp}">000000</strong>
-        </div>
+    <section class="auth-form-panel">
+        <div class="auth-box">
+            <div class="auth-card">
+                <h2>Xác nhận mã OTP</h2>
+                <p class="auth-card-sub">Nhập mã 6 chữ số có hiệu lực trong 5 phút để kích hoạt tài khoản</p>
 
-        <form th:action="@{/verify-otp}" th:object="${verifyOtpDTO}" method="post" class="mt">
-            <div th:if="${#fields.hasGlobalErrors()}" class="alert error">
-                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                <div th:if="${success}" class="alert alert-success field" th:text="${success}"></div>
+                <div th:if="${error}" class="alert alert-error field" th:text="${error}"></div>
+                <div th:if="${localOtp}" class="alert alert-info field">
+                    Chế độ chạy local (chưa cấu hình SMTP): mã OTP của bạn là <strong class="mono" th:text="${localOtp}">000000</strong>
+                </div>
+
+                <form th:action="@{/verify-otp}" th:object="${verifyOtpDTO}" method="post">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error field">
+                        <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" th:field="*{email}" required>
+                        <small class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="otp">Mã OTP (6 chữ số)</label>
+                        <input id="otp" type="text" class="otp-input" th:field="*{otp}" maxlength="6" inputmode="numeric" placeholder="000000" required>
+                        <small class="error-text" th:if="${#fields.hasErrors('otp')}" th:errors="*{otp}"></small>
+                    </div>
+
+                    <button class="btn btn-primary btn-full" type="submit">Xác nhận kích hoạt</button>
+                </form>
+
+                <form th:action="@{/resend-register-otp}" method="post" style="margin-top: 10px;">
+                    <input type="hidden" name="email" th:value="${verifyOtpDTO.email}">
+                    <button class="btn btn-secondary btn-full" type="submit">Gửi lại mã OTP</button>
+                </form>
             </div>
 
-            <label for="email">Email</label>
-            <input id="email" type="email" th:field="*{email}" required>
-            <small class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
-
-            <label for="otp">Mã OTP (6 chữ số)</label>
-            <input id="otp" type="text" th:field="*{otp}" maxlength="6" inputmode="numeric" placeholder="Nhập 6 chữ số" required>
-            <small class="error-text" th:if="${#fields.hasErrors('otp')}" th:errors="*{otp}"></small>
-
-            <button class="button full mt" type="submit">Xác nhận kích hoạt</button>
-        </form>
-
-        <form th:action="@{/resend-register-otp}" method="post" class="mt">
-            <input type="hidden" name="email" th:value="${verifyOtpDTO.email}">
-            <button class="button secondary full" type="submit">Gửi lại mã OTP</button>
-        </form>
-
-        <p class="mt" style="text-align:center;">
-            <a th:href="@{/login}">← Quay lại đăng nhập</a>
-        </p>
-    </div>
-</div>
+            <div class="auth-back">
+                <a th:href="@{/login}">← Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </section>
+</main>
 </body>
 </html>

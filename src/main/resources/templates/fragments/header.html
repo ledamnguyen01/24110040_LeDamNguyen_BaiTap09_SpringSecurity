@@ -3,35 +3,64 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
-<header th:fragment="header" class="header">
-    <a th:href="@{/}" class="brand">UTEShop</a>
+<header th:fragment="header" class="topbar">
+    <div class="topbar-inner">
+        <div class="topbar-left">
+            <a th:href="@{/}" class="brand-link">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l2-5h14l2 5"/>
+                        <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+                        <path d="M5 12v8h14v-8"/>
+                    </svg>
+                </span>
+                <span>UTEShop</span>
+            </a>
 
-    <nav>
-        <a th:href="@{/}">Trang chủ</a>
-        <a th:href="@{/products}" sec:authorize="isAuthenticated()">Sản phẩm</a>
-        <a th:href="@{/users}" sec:authorize="hasRole('ADMIN')">Người dùng</a>
-    </nav>
-
-    <div class="account" sec:authorize="isAuthenticated()">
-        <img th:src="${#authentication.principal.images != null and !#strings.isEmpty(#authentication.principal.images) ? #authentication.principal.images : '/images/student-avatar.png'}"
-             alt="Avatar"
-             class="nav-avatar">
-        <div class="user-meta">
-            <div class="user-line">
-                <strong th:text="${#authentication.principal.fullName}">Lê Đàm Nguyên</strong>
-                <span class="user-handle" th:text="'(' + ${#authentication.principal.username} + ')'">(admin)</span>
-                <span class="role-badge" th:text="${#authentication.principal.role}">ROLE_ADMIN</span>
-            </div>
-            <span class="user-email" th:text="${#authentication.principal.email}">admin@hcmute.edu.vn</span>
+            <nav class="nav-links" aria-label="Điều hướng chính">
+                <a th:href="@{/}" class="nav-link"
+                   th:classappend="${currentPath == '/'} ? ' active' : ''">Trang chủ</a>
+                <a th:href="@{/products}" class="nav-link"
+                   sec:authorize="isAuthenticated()"
+                   th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/products')} ? ' active' : ''">Sản phẩm</a>
+                <a th:href="@{/users}" class="nav-link"
+                   sec:authorize="hasRole('ADMIN')"
+                   th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/users')} ? ' active' : ''">Người dùng</a>
+            </nav>
         </div>
-        <form th:action="@{/logout}" method="post" class="inline-form">
-            <button type="submit" class="logout-btn">Đăng xuất</button>
-        </form>
-    </div>
 
-    <div class="account" sec:authorize="isAnonymous()">
-        <a class="button small" th:href="@{/login}">Đăng nhập</a>
-        <a class="button secondary small" th:href="@{/register}">Đăng ký</a>
+        <div class="account-cluster" sec:authorize="isAuthenticated()">
+            <div class="user-profile">
+                <img th:src="${#authentication.principal.images != null and !#strings.isEmpty(#authentication.principal.images) ? #authentication.principal.images : '/images/student-avatar.png'}"
+                     alt="Avatar"
+                     class="nav-avatar">
+                <div class="user-meta">
+                    <div class="user-line">
+                        <span class="user-name" th:text="${#authentication.principal.fullName}">Lê Đàm Nguyên</span>
+                        <span class="user-handle" th:text="'(' + ${#authentication.principal.username} + ')'">(admin)</span>
+                        <span class="role-chip"
+                              th:classappend="${#authentication.principal.role != 'ROLE_ADMIN'} ? ' role-user' : ''"
+                              th:text="${#authentication.principal.role}">ROLE_ADMIN</span>
+                    </div>
+                    <span class="user-email" th:text="${#authentication.principal.email}">admin@hcmute.edu.vn</span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-secondary btn-sm">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Đăng xuất</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="account-cluster" sec:authorize="isAnonymous()">
+            <a class="btn btn-secondary btn-sm" th:href="@{/login}">Đăng nhập</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/register}">Đăng ký</a>
+        </div>
     </div>
 </header>
 </body>

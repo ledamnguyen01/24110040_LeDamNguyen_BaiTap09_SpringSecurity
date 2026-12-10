@@ -8,19 +8,19 @@
     <title>Trang chủ</title>
 </head>
 <body>
-<main layout:fragment="content">
-    <div th:if="${success}" class="alert success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+<main layout:fragment="content" class="stack-lg">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
-    <section class="hero-card">
-        <div sec:authorize="isAuthenticated()" class="hero-user">
+    <section class="card hero-card">
+        <div sec:authorize="isAuthenticated()" class="hero-identity">
             <img th:src="${#authentication.principal.images != null and !#strings.isEmpty(#authentication.principal.images) ? #authentication.principal.images : '/images/student-avatar.png'}"
                  alt="Avatar người dùng"
                  class="hero-avatar">
             <div>
-                <h1>Xin chào, <span th:text="${#authentication.principal.fullName}">Người dùng</span></h1>
-                <p class="muted">
-                    Đăng nhập với tài khoản <strong th:text="${#authentication.principal.username}">admin</strong>
+                <h1 class="hero-title">Xin chào, <span th:text="${#authentication.principal.fullName}">Người dùng</span></h1>
+                <p class="hero-subtitle">
+                    Tài khoản <strong th:text="${#authentication.principal.username}">admin</strong>
                     · <span th:text="${#authentication.principal.email}">admin@hcmute.edu.vn</span>
                     · Quyền <strong th:text="${#authentication.principal.role}">ROLE_ADMIN</strong>
                 </p>
@@ -28,37 +28,135 @@
         </div>
 
         <div sec:authorize="isAnonymous()">
-            <h1>Trang chủ UTEShop</h1>
-            <p class="muted">
-                Hệ thống quản lý tài khoản và sản phẩm với Spring Boot 4.1.1, Spring Security 7, MapStruct, xác thực OTP qua Email và upload ảnh Cloudinary.
+            <h1 class="hero-title">Hệ thống quản trị UTEShop</h1>
+            <p class="hero-subtitle">
+                Quản lý tài khoản, xác thực OTP qua Email, phân quyền Spring Security 7 và quản lý sản phẩm tích hợp Cloudinary.
             </p>
-            <div class="quick-links">
-                <a class="button" th:href="@{/login}">Đăng nhập</a>
-                <a class="button secondary" th:href="@{/register}">Đăng ký tài khoản mới</a>
+        </div>
+
+        <div class="hero-actions" sec:authorize="isAuthenticated()">
+            <a class="btn btn-primary" th:href="@{/products}">Quản lý Sản phẩm</a>
+            <a class="btn btn-secondary" th:href="@{/products/create}">+ Thêm sản phẩm mới</a>
+        </div>
+
+        <div class="hero-actions" sec:authorize="isAnonymous()">
+            <a class="btn btn-primary" th:href="@{/login}">Đăng nhập</a>
+            <a class="btn btn-secondary" th:href="@{/register}">Tạo tài khoản mới</a>
+        </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Thống kê tổng quan">
+        <div class="card kpi-card">
+            <div class="kpi-head">
+                <span class="kpi-label">Tổng số Users</span>
+                <span class="icon-box" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </span>
+            </div>
+            <div>
+                <div class="kpi-value mono" th:text="${userCount}">0</div>
+                <p class="kpi-desc">Tài khoản đang lưu trên hệ thống</p>
+            </div>
+        </div>
+
+        <div class="card kpi-card">
+            <div class="kpi-head">
+                <span class="kpi-label">Tổng số Products</span>
+                <span class="icon-box" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </span>
+            </div>
+            <div>
+                <div class="kpi-value mono" th:text="${productCount}">0</div>
+                <p class="kpi-desc">Sản phẩm hiện có trong danh mục UTEShop</p>
+            </div>
+        </div>
+
+        <div class="card kpi-card" sec:authorize="isAuthenticated()">
+            <div class="kpi-head">
+                <span class="kpi-label">Products của bạn</span>
+                <span class="icon-box neutral" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <polyline points="17 11 19 13 23 9"/>
+                    </svg>
+                </span>
+            </div>
+            <div>
+                <div class="kpi-value mono" th:text="${myProductCount != null ? myProductCount : 0}">0</div>
+                <p class="kpi-desc">Sản phẩm được tạo bởi <span th:text="${#authentication.principal.fullName}">bạn</span></p>
             </div>
         </div>
     </section>
 
-    <div class="cards mt-lg">
-        <div class="card">
-            <h3>Tổng số Users</h3>
-            <strong th:text="${userCount}">0</strong>
+    <section class="workspace-grid" sec:authorize="isAuthenticated()" aria-label="Điều khiển nhanh">
+        <div class="card workspace-card">
+            <div class="stack-md">
+                <div class="workspace-head">
+                    <span class="icon-box" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>Quản lý Sản phẩm</h2>
+                        <p>Danh mục hàng hóa &amp; lưu trữ ảnh</p>
+                    </div>
+                </div>
+                <p class="workspace-desc">
+                    Thêm, sửa, xóa sản phẩm, tìm kiếm theo tên/mô tả, phân trang dữ liệu và tải ảnh qua Cloudinary.
+                </p>
+                <div class="tag-row">
+                    <span class="tag-chip">CRUD</span>
+                    <span class="tag-chip">Tìm kiếm &amp; Phân trang</span>
+                    <span class="tag-chip">Cloudinary</span>
+                </div>
+            </div>
+            <div class="workspace-foot">
+                <span class="workspace-count mono" th:text="${productCount} + ' sản phẩm'">0 sản phẩm</span>
+                <a class="arrow-link" th:href="@{/products}">Đi tới Quản lý Sản phẩm →</a>
+            </div>
         </div>
-        <div class="card">
-            <h3>Tổng số Products</h3>
-            <strong th:text="${productCount}">0</strong>
-        </div>
-        <div class="card" sec:authorize="isAuthenticated()">
-            <h3>Products của bạn</h3>
-            <strong th:text="${myProductCount != null ? myProductCount : 0}">0</strong>
-        </div>
-    </div>
 
-    <div class="quick-links mt-lg" sec:authorize="isAuthenticated()">
-        <a class="button" th:href="@{/products}">Quản lý Sản phẩm</a>
-        <a class="button secondary" th:href="@{/products/create}">+ Thêm sản phẩm mới</a>
-        <a class="button" sec:authorize="hasRole('ADMIN')" th:href="@{/users}">Quản lý Người dùng</a>
-    </div>
+        <div class="card workspace-card" sec:authorize="hasRole('ADMIN')">
+            <div class="stack-md">
+                <div class="workspace-head">
+                    <span class="icon-box" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>Quản lý Người dùng</h2>
+                        <p>Kiểm soát truy cập &amp; vai trò (ADMIN)</p>
+                    </div>
+                </div>
+                <p class="workspace-desc">
+                    Quản lý tài khoản hệ thống, phân quyền RBAC với Spring Security 7 và theo dõi số sản phẩm của từng người dùng.
+                </p>
+                <div class="tag-row">
+                    <span class="tag-chip">Admin RBAC</span>
+                    <span class="tag-chip">Đếm sản phẩm theo User</span>
+                </div>
+            </div>
+            <div class="workspace-foot">
+                <span class="workspace-count mono" th:text="${userCount} + ' tài khoản'">0 tài khoản</span>
+                <a class="arrow-link" th:href="@{/users}">Đi tới Quản lý Người dùng →</a>
+            </div>
+        </div>
+    </section>
 </main>
 </body>
 </html>

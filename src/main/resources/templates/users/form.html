@@ -8,51 +8,64 @@
 </head>
 <body>
 <main layout:fragment="content">
-    <div class="form-card">
-        <h1 th:text="${mode == 'create' ? 'Thêm Người dùng mới' : 'Cập nhật Người dùng'}">User</h1>
+    <div class="card form-card">
+        <div class="form-header">
+            <h1 th:text="${mode == 'create' ? 'Thêm Người dùng mới' : 'Cập nhật Người dùng'}">User</h1>
+            <p>Cập nhật thông tin tài khoản, ảnh đại diện, vai trò và trạng thái kích hoạt.</p>
+        </div>
 
         <form th:object="${userDTO}"
               method="post"
               th:action="${mode == 'create'} ? @{/users/create} : @{/users/edit/{id}(id=${userDTO.id})}">
-            <div th:if="${#fields.hasGlobalErrors()}" class="alert error">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error field">
                 <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
             </div>
 
-            <label for="username">Username</label>
-            <input id="username" type="text" th:field="*{username}" required>
-            <small class="error-text" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" type="text" th:field="*{username}" required>
+                <small class="error-text" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+            </div>
 
-            <label for="email">Email</label>
-            <input id="email" type="email" th:field="*{email}" required>
-            <small class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" th:field="*{email}" required>
+                <small class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </div>
 
-            <label for="fullName">Họ tên</label>
-            <input id="fullName" type="text" th:field="*{fullName}" required>
-            <small class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+            <div class="field">
+                <label for="fullName">Họ và tên</label>
+                <input id="fullName" type="text" th:field="*{fullName}" required>
+                <small class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+            </div>
 
-            <label for="images">Đường dẫn ảnh đại diện</label>
-            <input id="images" type="text" th:field="*{images}" placeholder="/images/student-avatar.png">
+            <div class="field">
+                <label for="images">Đường dẫn ảnh đại diện</label>
+                <input id="images" type="text" th:field="*{images}" placeholder="/images/student-avatar.png">
+            </div>
 
-            <label for="roleName">Vai trò</label>
-            <select id="roleName" th:field="*{roleName}">
-                <option value="ROLE_USER">ROLE_USER</option>
-                <option value="ROLE_ADMIN">ROLE_ADMIN</option>
-            </select>
+            <div class="field">
+                <label for="roleName">Vai trò</label>
+                <select id="roleName" th:field="*{roleName}">
+                    <option value="ROLE_USER">ROLE_USER</option>
+                    <option value="ROLE_ADMIN">ROLE_ADMIN</option>
+                </select>
+            </div>
 
             <div class="checkbox-row">
                 <input id="enabled" type="checkbox" th:field="*{enabled}">
-                <label for="enabled" style="margin:0;">Kích hoạt tài khoản (Enabled)</label>
+                <label for="enabled">Kích hoạt tài khoản (Enabled)</label>
             </div>
 
-            <div class="quick-links">
-                <button type="submit" class="button">Lưu</button>
-                <a class="button secondary" th:href="@{/users}">Hủy</a>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+                <a class="btn btn-secondary" th:href="@{/users}">Hủy</a>
             </div>
         </form>
 
-        <p th:if="${mode == 'create'}" class="note">
-            Mật khẩu mặc định cho tài khoản do Admin tạo mới là <b>123456</b>.
-        </p>
+        <div th:if="${mode == 'create'}" class="note-box">
+            Mật khẩu mặc định cho tài khoản do Admin tạo mới là <strong class="mono">123456</strong>.
+        </div>
     </div>
 </main>
 </body>
